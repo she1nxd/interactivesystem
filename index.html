@@ -9,28 +9,39 @@
   <body>
     <header class="site-header">
       <div>
-        <p class="eyebrow">Interactive School System</p>
-        <h1>Classroom availability</h1>
+        <p class="eyebrow" id="site-eyebrow">Interactive School System</p>
+        <h1 id="app-title">Classroom availability</h1>
       </div>
-      <div class="clock" aria-live="polite">
-        <span id="current-date"></span>
-        <strong id="current-time"></strong>
+      <div class="header-tools">
+        <div class="language-picker" id="language-picker" role="group" aria-label="Choose language">
+          <button class="language-button active" type="button" data-language="en" aria-pressed="true">English</button>
+          <button class="language-button" type="button" data-language="cs" aria-pressed="false">Čeština</button>
+        </div>
+        <div class="clock" aria-live="polite">
+          <span id="current-date"></span>
+          <strong id="current-time"></strong>
+        </div>
       </div>
     </header>
 
     <main class="app-shell">
-      <section class="toolbar" aria-label="Map controls">
+      <section class="toolbar" id="map-controls" aria-label="Map controls">
         <div class="floor-tabs" id="floor-tabs" role="tablist" aria-label="Select floor"></div>
+        <button id="free-periods-toggle" class="free-periods-toggle" type="button" aria-pressed="false">
+          Show free periods
+        </button>
+        <button id="import-bakalari" class="import-button" type="button">Import Bakalari data</button>
         <label class="search">
-          <span>Search room</span>
-          <input id="room-search" type="search" placeholder="e.g. 204" autocomplete="off" />
+          <span id="search-label">Search room</span>
+          <input id="room-search" type="search" placeholder="e.g. U21" autocomplete="off" />
         </label>
+        <span id="import-status" class="import-status" role="status" aria-live="polite"></span>
       </section>
 
-      <section class="legend" aria-label="Room status legend">
-        <span><i class="legend-dot free"></i> Free according to timetable</span>
-        <span><i class="legend-dot occupied"></i> Occupied according to timetable</span>
-        <span><i class="legend-dot unavailable"></i> Unavailable</span>
+      <section class="legend" id="status-legend" aria-label="Room status legend">
+        <span><i class="legend-dot free"></i><span id="free-legend-text">Free according to timetable</span></span>
+        <span id="occupied-legend"><i class="legend-dot occupied"></i><span id="occupied-legend-text">Occupied during lessons and scheduled breaks</span></span>
+        <span><i class="legend-dot unavailable"></i><span id="unavailable-legend-text">No timetable data</span></span>
       </section>
 
       <section class="workspace">
@@ -38,7 +49,7 @@
           <div class="map-heading">
             <div>
               <p class="eyebrow">Floor plan</p>
-              <h2 id="floor-title">Ground floor</h2>
+              <h2 id="floor-title">First floor</h2>
             </div>
             <p id="map-summary" class="map-summary"></p>
           </div>
@@ -55,6 +66,7 @@
       </section>
     </main>
 
+    <script src="bakalari-data.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

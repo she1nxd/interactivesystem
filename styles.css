@@ -41,6 +41,34 @@ input {
   color: #fff;
 }
 
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.language-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.language-button {
+  border: 1px solid #7183a5;
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.language-button:hover,
+.language-button.active {
+  border-color: #fff;
+  background: #fff;
+  color: #16264a;
+}
+
 .site-header h1,
 .map-heading h2,
 .details-card h2 {
@@ -108,7 +136,8 @@ input {
   gap: 8px;
 }
 
-.floor-tab {
+.floor-tab,
+.free-periods-toggle {
   border: 1px solid var(--border);
   border-radius: 9px;
   padding: 10px 15px;
@@ -119,10 +148,37 @@ input {
 }
 
 .floor-tab:hover,
-.floor-tab.active {
+.floor-tab.active,
+.free-periods-toggle:hover,
+.free-periods-toggle[aria-pressed="true"] {
   border-color: var(--primary);
   background: var(--primary);
   color: #fff;
+}
+
+.free-periods-toggle {
+  white-space: nowrap;
+}
+
+.import-button {
+  border: 1px solid var(--primary);
+  border-radius: 9px;
+  padding: 10px 15px;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.import-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.import-status {
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
 .search {
@@ -160,6 +216,10 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+}
+
+.legend span[hidden] {
+  display: none;
 }
 
 .legend-dot {
@@ -425,6 +485,11 @@ input {
 
   .clock {
     text-align: left;
+  }
+
+  .header-tools {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .search input {

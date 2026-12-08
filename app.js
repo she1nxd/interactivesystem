@@ -1,97 +1,344 @@
+function createRooms(floorNumber, roomNumbers, positions) {
+  return roomNumbers.map((roomNumber, index) => {
+    const name = `U${floorNumber}${roomNumber}`;
+    const importedRoom = (window.bakalariRooms || []).find((room) => room.code === name);
+    const position = positions[index];
+
+    return {
+      id: name,
+      name,
+      floorNumber,
+      roomNumber,
+      x: position.x,
+      y: position.y,
+      width: position.width,
+      height: position.height,
+      hasData: Boolean(importedRoom),
+      schedule: importedRoom ? importedRoom.schedule : []
+    };
+  });
+}
+
+const translations = {
+  en: {
+    siteEyebrow: "Interactive School System",
+    appTitle: "Classroom availability",
+    pageTitle: "Classroom Availability",
+    chooseLanguage: "Choose language",
+    mapControls: "Map controls",
+    selectFloor: "Select floor",
+    floorMapLabel: "Interactive floor plan",
+    searchRoom: "Search room",
+    roomPlaceholder: "e.g. U21",
+    statusLegend: "Room status legend",
+    freeLegend: "Free according to timetable",
+    greenPeriodsLegend: "Green rooms show free lesson periods",
+    occupiedLegend: "Occupied during lessons and scheduled breaks",
+    unavailableLegend: "No timetable data",
+    firstFloor: "First floor",
+    secondFloor: "Second floor",
+    showFreePeriods: "Show free periods",
+    showSchedule: "Show today's schedule",
+    freePeriodsShown: "free periods shown",
+    rooms: "rooms",
+    withoutData: "without data",
+    free: "Free",
+    occupied: "Occupied",
+    noTimetableData: "No timetable data",
+    freePeriodsStatus: "Free periods",
+    classroom: "Classroom",
+    floor: "Floor",
+    roomNumber: "Room number",
+    currentStatus: "Current status",
+    betweenLessons: "Between lessons",
+    noScheduledLesson: "No scheduled lesson",
+    freeLessonPeriods: "Free lesson periods",
+    todaySchedule: "Today's schedule",
+    noFreePeriods: "No free periods",
+    freePrefix: "- free;",
+    noLessonsToday: "No lessons scheduled for this room today.",
+    importPrompt: "Run import-bakalari.ps1 to load this week's timetable.",
+    nextLesson: "Next lesson:",
+    at: "at",
+    selectClassroom: "Select a classroom",
+    selectClassroomHelp: "Click a room on the map to see its schedule and availability.",
+    importTimetable: "Import timetable",
+    importButton: "Import Bakalari data",
+    importViaServer: "Start serve-local.ps1 to import from this page.",
+    importing: "Importing Bakalari timetable…",
+    importComplete: "Import complete. Reloading timetable…",
+    importFailed: "Import failed. Check the local server window for details."
+  },
+  cs: {
+    siteEyebrow: "Interaktivní školní systém",
+    appTitle: "Dostupnost učeben",
+    pageTitle: "Dostupnost učeben",
+    chooseLanguage: "Vyberte jazyk",
+    mapControls: "Ovládání mapy",
+    selectFloor: "Vyberte patro",
+    floorMapLabel: "Interaktivní mapa učeben",
+    searchRoom: "Hledat učebnu",
+    roomPlaceholder: "např. U21",
+    statusLegend: "Legenda dostupnosti učeben",
+    freeLegend: "Volná podle rozvrhu",
+    greenPeriodsLegend: "Zelené učebny zobrazují volné hodiny",
+    occupiedLegend: "Obsazená během výuky a přestávek",
+    unavailableLegend: "Chybí rozvrh",
+    firstFloor: "1. patro",
+    secondFloor: "2. patro",
+    showFreePeriods: "Zobrazit volné hodiny",
+    showSchedule: "Zobrazit dnešní rozvrh",
+    freePeriodsShown: "zobrazeny volné hodiny",
+    rooms: "učeben",
+    withoutData: "bez rozvrhu",
+    free: "Volná",
+    occupied: "Obsazená",
+    noTimetableData: "Chybí rozvrh",
+    freePeriodsStatus: "Volné hodiny",
+    classroom: "Učebna",
+    floor: "Patro",
+    roomNumber: "Číslo učebny",
+    currentStatus: "Aktuální stav",
+    betweenLessons: "Mezi hodinami",
+    noScheduledLesson: "Nyní není rozvrhovaná hodina",
+    freeLessonPeriods: "Volné hodiny",
+    todaySchedule: "Dnešní rozvrh",
+    noFreePeriods: "Žádné volné hodiny",
+    freePrefix: "- volno;",
+    noLessonsToday: "Dnes zde nejsou naplánované hodiny.",
+    importPrompt: "Spusťte import-bakalari.ps1 pro načtení rozvrhu na tento týden.",
+    nextLesson: "Další hodina:",
+    at: "v",
+    selectClassroom: "Vyberte učebnu",
+    selectClassroomHelp: "Kliknutím na učebnu v mapě zobrazíte její rozvrh a dostupnost.",
+    importTimetable: "Načíst rozvrh",
+    importButton: "Načíst rozvrh z Bakalářů",
+    importViaServer: "Pro import spusťte serve-local.ps1.",
+    importing: "Načítám rozvrh z Bakalářů…",
+    importComplete: "Import dokončen. Aktualizuji rozvrh…",
+    importFailed: "Import se nezdařil. Podrobnosti najdete v okně místního serveru."
+  }
+};
+
+const englishSubjects = {
+  "Anglický jazyk": "English",
+  "Anglický seminář": "English Seminar",
+  "Automatizace": "Automation",
+  "Automatizace a robotika": "Automation and Robotics",
+  "Český jazyk a literatura": "Czech Language and Literature",
+  "Chemie": "Chemistry",
+  "Dějepis": "History",
+  "Ekonomika": "Economics",
+  "Ekonomika podniku": "Business Economics",
+  "Elektrotechnika": "Electrical Engineering",
+  "Fyzika": "Physics",
+  "Hardware": "Hardware",
+  "Logistika": "Logistics",
+  "Matematický seminář": "Mathematics Seminar",
+  "Matematika": "Mathematics",
+  "Materiály": "Materials",
+  "Mechanika": "Mechanics",
+  "Mechatronika": "Mechatronics",
+  "Německý jazyk": "German",
+  "Občanská nauka": "Civics",
+  "Obchodní právo": "Commercial Law",
+  "Operační systémy": "Operating Systems",
+  "Počítačové sítě": "Computer Networks",
+  "Řízení jakosti": "Quality Management",
+  "Speciální technologie": "Special Technologies",
+  "Stavba a provoz strojů": "Machine Construction and Operation",
+  "Strojírenská technologie": "Manufacturing Technology",
+  "Strojnictví": "Mechanical Engineering",
+  "Technická dokumentace": "Technical Documentation",
+  "Technické kreslení": "Technical Drawing",
+  "Technické materiály": "Engineering Materials",
+  "Technologie": "Technology",
+  "Třídnická hodina": "Homeroom",
+  "Výrobky a formy": "Products and Molds",
+  "Základy ekologie": "Basics of Ecology",
+  "Základy práva": "Basics of Law"
+};
+
 const floors = [
   {
     id: 0,
-    name: "Lockers floor",
-    rooms: [
-      { id: "101", name: "101", type: "Classroom", capacity: 30, equipment: "Projector", x: 5, y: 7, width: 19, height: 34, schedule: [{ start: "08:00", end: "08:45", subject: "Mathematics", className: "1.A", teacher: "Novak" }, { start: "09:00", end: "09:45", subject: "Physics", className: "2.B", teacher: "Dvorak" }] },
-      { id: "102", name: "102", type: "IT room", capacity: 16, equipment: "Projector, 16 computers", x: 27, y: 7, width: 19, height: 34, schedule: [{ start: "08:00", end: "08:45", subject: "Programming", className: "3.C", teacher: "Svoboda" }, { start: "10:00", end: "10:45", subject: "Databases", className: "4.A", teacher: "Kral" }] },
-      { id: "103", name: "103", type: "Classroom", capacity: 28, equipment: "Projector", x: 54, y: 7, width: 19, height: 34, schedule: [{ start: "09:00", end: "09:45", subject: "English", className: "1.B", teacher: "Smith" }] },
-      { id: "104", name: "104", type: "Classroom", capacity: 28, equipment: "Projector", x: 76, y: 7, width: 19, height: 34, schedule: [] },
-      { id: "105", name: "105", type: "Unavailable", capacity: 0, equipment: "Projector, maintenance", x: 5, y: 63, width: 19, height: 28, unavailable: true, schedule: [] },
-      { id: "106", name: "106", type: "Classroom", capacity: 30, equipment: "Projector", x: 27, y: 63, width: 19, height: 28, schedule: [{ start: "11:00", end: "11:45", subject: "Chemistry", className: "2.A", teacher: "Horak" }] },
-      { id: "107", name: "107", type: "Classroom", capacity: 26, equipment: "Projector", x: 54, y: 63, width: 19, height: 28, schedule: [] },
-      { id: "108", name: "108", type: "IT room", capacity: 16, equipment: "Projector, 16 computers", x: 76, y: 63, width: 19, height: 28, schedule: [{ start: "08:00", end: "08:45", subject: "History", className: "3.A", teacher: "Prochazka" }] }
-    ]
+    nameKey: "firstFloor",
+    rooms: createRooms(1, [1, 2, 3, 4], [
+      { x: 5, y: 7, width: 19, height: 34 },
+      { x: 27, y: 7, width: 19, height: 34 },
+      { x: 54, y: 7, width: 19, height: 34 },
+      { x: 76, y: 7, width: 19, height: 34 }
+    ])
   },
   {
     id: 1,
-    name: "First floor",
-    rooms: createRooms(201, 208)
-  },
-  {
-    id: 2,
-    name: "Second floor",
-    rooms: createRooms(301, 308)
-  },
-  {
-    id: 3,
-    name: "Third floor",
-    rooms: createRooms(401, 408)
-  },
-  {
-    id: 4,
-    name: "Fourth floor",
-    rooms: createRooms(501, 508)
+    nameKey: "secondFloor",
+    rooms: createRooms(2, [1, 2, 3, 4, 5], [
+      { x: 5, y: 7, width: 19, height: 34 },
+      { x: 27, y: 7, width: 19, height: 34 },
+      { x: 54, y: 7, width: 19, height: 34 },
+      { x: 27, y: 63, width: 19, height: 28 },
+      { x: 54, y: 63, width: 19, height: 28 }
+    ])
   }
 ];
 
-function createRooms(firstRoom, lastRoom) {
-  return Array.from({ length: lastRoom - firstRoom + 1 }, (_, index) => {
-    const roomNumber = String(firstRoom + index);
-    const hasLesson = index % 3 !== 2;
-
-    return {
-      id: roomNumber,
-      name: roomNumber,
-      type: index === 1 ? "IT room" : "Classroom",
-      capacity: index === 1 ? 16 : 30,
-      equipment: index === 1 ? "Projector, 16 computers" : "Projector",
-      x: index % 4 < 2 ? 5 + (index % 2) * 22 : 54 + ((index - 2) % 2) * 22,
-      y: index < 4 ? 7 : 63,
-      width: 19,
-      height: 28,
-      schedule: hasLesson ? [{ start: "08:00", end: "08:45", subject: "Example lesson", className: "2.A", teacher: "Example teacher" }] : []
-    };
-  });
+function getInitialLanguage() {
+  try {
+    return window.localStorage.getItem("classroom-language") === "cs" ? "cs" : "en";
+  } catch (error) {
+    console.warn("Could not read the saved language preference.", error);
+    return "en";
+  }
 }
 
 const state = {
   selectedFloor: 0,
   selectedRoom: null,
-  search: ""
+  search: "",
+  showFreePeriods: false,
+  language: getInitialLanguage(),
+  importStatus: ""
 };
 
 const elements = {
+  siteEyebrow: document.querySelector("#site-eyebrow"),
+  appTitle: document.querySelector("#app-title"),
+  languagePicker: document.querySelector("#language-picker"),
+  languageButtons: document.querySelectorAll("[data-language]"),
+  mapControls: document.querySelector("#map-controls"),
   floorTabs: document.querySelector("#floor-tabs"),
   floorTitle: document.querySelector("#floor-title"),
   floorMap: document.querySelector("#floor-map"),
   mapSummary: document.querySelector("#map-summary"),
   roomDetails: document.querySelector("#room-details"),
   search: document.querySelector("#room-search"),
+  searchLabel: document.querySelector("#search-label"),
+  statusLegend: document.querySelector("#status-legend"),
+  freePeriodsToggle: document.querySelector("#free-periods-toggle"),
+  importButton: document.querySelector("#import-bakalari"),
+  importStatus: document.querySelector("#import-status"),
+  freeLegendText: document.querySelector("#free-legend-text"),
+  occupiedLegendText: document.querySelector("#occupied-legend-text"),
+  unavailableLegendText: document.querySelector("#unavailable-legend-text"),
+  occupiedLegend: document.querySelector("#occupied-legend"),
   currentDate: document.querySelector("#current-date"),
   currentTime: document.querySelector("#current-time")
 };
+
+function t(key) {
+  return translations[state.language][key];
+}
+
+function translateSubject(subject) {
+  return state.language === "en" ? englishSubjects[subject] || subject : subject;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = state.language;
+  document.title = t("pageTitle");
+  elements.siteEyebrow.textContent = t("siteEyebrow");
+  elements.appTitle.textContent = t("appTitle");
+  elements.languagePicker.setAttribute("aria-label", t("chooseLanguage"));
+  elements.languageButtons.forEach((button) => {
+    const active = button.dataset.language === state.language;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  elements.mapControls.setAttribute("aria-label", t("mapControls"));
+  elements.floorTabs.setAttribute("aria-label", t("selectFloor"));
+  elements.floorMap.setAttribute("aria-label", t("floorMapLabel"));
+  elements.searchLabel.textContent = t("searchRoom");
+  elements.search.placeholder = t("roomPlaceholder");
+  elements.statusLegend.setAttribute("aria-label", t("statusLegend"));
+  elements.freeLegendText.textContent = state.showFreePeriods ? t("greenPeriodsLegend") : t("freeLegend");
+  elements.occupiedLegendText.textContent = t("occupiedLegend");
+  elements.unavailableLegendText.textContent = t("unavailableLegend");
+  elements.importButton.textContent = t("importButton");
+  elements.importStatus.textContent = state.importStatus ? t(state.importStatus) : "";
+  updateClock();
+  render();
+}
+
+function localDateString(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 function timeToMinutes(time) {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
 }
 
+function getTodaysSchedule(room, now = new Date()) {
+  const today = localDateString(now);
+  return room.schedule.filter((lesson) => lesson.date === today);
+}
+
+function getFreePeriods(room, now = new Date()) {
+  const occupiedPeriods = new Set(getTodaysSchedule(room, now).map((lesson) => lesson.period));
+  return (window.bakalariPeriods || []).filter((period) => !occupiedPeriods.has(period));
+}
+
+function formatPeriod(period) {
+  if (state.language === "cs") {
+    return `${period}.`;
+  }
+
+  const lastTwoDigits = period % 100;
+  const suffix = lastTwoDigits >= 11 && lastTwoDigits <= 13
+    ? "th"
+    : ({ 1: "st", 2: "nd", 3: "rd" }[period % 10] || "th");
+  return `${period}${suffix}`;
+}
+
+function formatPeriodList(periods) {
+  if (!periods.length) {
+    return t("noFreePeriods");
+  }
+
+  return `${t("freePrefix")} ${periods.map(formatPeriod).join(", ")}`;
+}
+
+function getCurrentBreak(room, now = new Date()) {
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const lessons = getTodaysSchedule(room, now)
+    .slice()
+    .sort((left, right) => timeToMinutes(left.start) - timeToMinutes(right.start));
+
+  for (let index = 0; index < lessons.length - 1; index += 1) {
+    const previousEnd = timeToMinutes(lessons[index].end);
+    const nextStart = timeToMinutes(lessons[index + 1].start);
+    const breakLength = nextStart - previousEnd;
+
+    if (
+      [5, 10, 15].includes(breakLength) &&
+      currentMinutes >= previousEnd &&
+      currentMinutes < nextStart
+    ) {
+      return { start: lessons[index].end, end: lessons[index + 1].start };
+    }
+  }
+}
+
 function getRoomStatus(room, now = new Date()) {
-  if (room.unavailable) {
+  if (!room.hasData) {
     return "unavailable";
   }
 
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  return room.schedule.some((lesson) => (
+  const isInLesson = getTodaysSchedule(room, now).some((lesson) => (
     currentMinutes >= timeToMinutes(lesson.start) &&
     currentMinutes < timeToMinutes(lesson.end)
-  )) ? "occupied" : "free";
+  ));
+  return isInLesson || getCurrentBreak(room, now) ? "occupied" : "free";
 }
 
 function getCurrentLesson(room, now = new Date()) {
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  return room.schedule.find((lesson) => (
+  return getTodaysSchedule(room, now).find((lesson) => (
     currentMinutes >= timeToMinutes(lesson.start) &&
     currentMinutes < timeToMinutes(lesson.end)
   ));
@@ -99,14 +346,24 @@ function getCurrentLesson(room, now = new Date()) {
 
 function getNextLesson(room, now = new Date()) {
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  return room.schedule.find((lesson) => timeToMinutes(lesson.start) > currentMinutes);
+  return getTodaysSchedule(room, now).find((lesson) => timeToMinutes(lesson.start) > currentMinutes);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  })[character]);
 }
 
 function renderFloorTabs() {
-  elements.floorTabs.innerHTML = floors.map((floor) => `
-    <button class="floor-tab ${floor.id === state.selectedFloor ? "active" : ""}"
-      type="button" role="tab" aria-selected="${floor.id === state.selectedFloor}" data-floor="${floor.id}">
-      ${floor.name}
+  elements.floorTabs.innerHTML = floors.map((floor, index) => `
+    <button class="floor-tab ${index === state.selectedFloor ? "active" : ""}"
+      type="button" role="tab" aria-label="${t(floor.nameKey)}" aria-selected="${index === state.selectedFloor}" data-floor="${index}">
+      ${t(floor.nameKey)}
     </button>
   `).join("");
 
@@ -121,25 +378,42 @@ function renderFloorTabs() {
 
 function renderMap() {
   const floor = floors[state.selectedFloor];
-  const rooms = floor.rooms.filter((room) => room.name.toLowerCase().includes(state.search.toLowerCase()));
   const now = new Date();
-  const occupied = floor.rooms.filter((room) => getRoomStatus(room, now) === "occupied").length;
-  const free = floor.rooms.filter((room) => getRoomStatus(room, now) === "free").length;
+  const rooms = floor.rooms.filter((room) => room.name.toLowerCase().includes(state.search.toLowerCase()));
+  const statuses = floor.rooms.map((room) => getRoomStatus(room, now));
+  const occupied = statuses.filter((status) => status === "occupied").length;
+  const free = statuses.filter((status) => status === "free").length;
+  const unknown = statuses.filter((status) => status === "unavailable").length;
 
-  elements.floorTitle.textContent = floor.name;
-  elements.mapSummary.textContent = `${free} free · ${occupied} occupied · ${floor.rooms.length} rooms`;
+  elements.freePeriodsToggle.setAttribute("aria-pressed", String(state.showFreePeriods));
+  elements.freePeriodsToggle.textContent = state.showFreePeriods ? t("showSchedule") : t("showFreePeriods");
+  elements.freeLegendText.textContent = state.showFreePeriods ? t("greenPeriodsLegend") : t("freeLegend");
+  elements.occupiedLegend.hidden = state.showFreePeriods;
+  elements.floorTitle.textContent = t(floor.nameKey);
+  elements.mapSummary.textContent = state.showFreePeriods
+    ? `${floor.rooms.filter((room) => room.hasData).length} ${t("rooms")} · ${t("freePeriodsShown")} · ${unknown} ${t("withoutData")}`
+    : state.language === "cs"
+      ? `${free} volných · ${occupied} obsazených · ${unknown} ${t("withoutData")}`
+      : `${free} free · ${occupied} occupied · ${unknown} ${t("withoutData")}`;
   elements.floorMap.innerHTML = `
     <div class="map-wall horizontal" aria-hidden="true"></div>
     <div class="map-wall vertical" aria-hidden="true"></div>
     ${rooms.map((room) => {
-      const status = getRoomStatus(room, now);
-      const currentLesson = getCurrentLesson(room, now);
-      const scheduleText = room.schedule.length
-        ? room.schedule.map((lesson) => `${lesson.start}–${lesson.end} ${lesson.subject}`).join("<br>")
-        : "No lesson scheduled";
+      const status = state.showFreePeriods && room.hasData ? "free" : getRoomStatus(room, now);
+      const todaySchedule = getTodaysSchedule(room, now);
+      const scheduleText = !room.hasData
+        ? t("importTimetable")
+        : state.showFreePeriods
+          ? formatPeriodList(getFreePeriods(room, now))
+          : todaySchedule.length
+            ? todaySchedule.map((lesson) => `${lesson.start}–${lesson.end} ${escapeHtml(translateSubject(lesson.subject))}`).join("<br>")
+            : t("noLessonsToday");
+      const ariaStatus = state.showFreePeriods && room.hasData
+        ? t("freePeriodsStatus")
+        : status === "unavailable" ? t("noTimetableData") : t(status);
       return `
         <button class="room ${status} ${state.selectedRoom === room.id ? "selected" : ""}"
-          type="button" data-room="${room.id}" aria-label="Room ${room.name}, ${status}"
+          type="button" data-room="${room.id}" aria-label="${t("classroom")} ${room.name}, ${ariaStatus}"
           style="left:${room.x}%;top:${room.y}%;width:${room.width}%;height:${room.height}%">
           <span class="room-label">${room.name}</span>
           <span class="room-status">${scheduleText}</span>
@@ -162,57 +436,75 @@ function renderDetails() {
     elements.roomDetails.innerHTML = `
       <div class="empty-state">
         <span class="empty-icon">?</span>
-        <h2>Select a classroom</h2>
-        <p>Click a room on the map to see its schedule and availability.</p>
+        <h2>${t("selectClassroom")}</h2>
+        <p>${t("selectClassroomHelp")}</p>
       </div>
     `;
     return;
   }
 
-  const status = getRoomStatus(room);
+  const liveStatus = getRoomStatus(room);
+  const status = state.showFreePeriods && room.hasData ? "free" : liveStatus;
   const currentLesson = getCurrentLesson(room);
+  const currentBreak = getCurrentBreak(room);
   const nextLesson = getNextLesson(room);
-  const statusLabel = { free: "Free", occupied: "Occupied", unavailable: "Unavailable" }[status];
+  const todaySchedule = getTodaysSchedule(room);
+  const statusLabel = state.showFreePeriods && room.hasData
+    ? t("freePeriodsStatus")
+    : t(status === "unavailable" ? "noTimetableData" : status);
+  const currentStatusText = currentLesson
+    ? `${currentLesson.start}–${currentLesson.end}`
+    : currentBreak
+      ? `${t("betweenLessons")} (${currentBreak.start}–${currentBreak.end})`
+      : t("noScheduledLesson");
+  const scheduleDetails = !room.hasData
+    ? `<p class="schedule-meta">${t("importPrompt")}</p>`
+    : state.showFreePeriods
+      ? `<p class="schedule-meta">${formatPeriodList(getFreePeriods(room))}</p>`
+      : todaySchedule.length
+        ? todaySchedule.map((lesson) => `
+          <div class="schedule-item">
+            <span class="schedule-time">${lesson.start}–${lesson.end}</span>
+            <div>
+              <div class="schedule-subject">${escapeHtml(translateSubject(lesson.subject))}</div>
+              <div class="schedule-meta">${escapeHtml(lesson.className)}</div>
+            </div>
+          </div>
+        `).join("")
+        : `<p class="schedule-meta">${t("noLessonsToday")}</p>`;
 
   elements.roomDetails.innerHTML = `
     <div class="room-header">
       <div>
-        <p class="eyebrow">Selected room</p>
-        <h2>Room ${room.name}</h2>
+        <p class="eyebrow">${t(floors[state.selectedFloor].nameKey)} · ${t("classroom")}</p>
+        <h2>${t("classroom")} ${room.name}</h2>
       </div>
       <span class="status-badge ${status}">${statusLabel}</span>
     </div>
     <dl class="detail-list">
-      <div><dt>Type</dt><dd>${room.type}</dd></div>
-      <div><dt>Capacity</dt><dd>${room.capacity || "—"}</dd></div>
-      <div><dt>Equipment</dt><dd>${room.equipment}</dd></div>
-      <div><dt>Current status</dt><dd>${status === "occupied" && currentLesson ? `${currentLesson.start}–${currentLesson.end}` : "No scheduled lesson"}</dd></div>
+      <div><dt>${t("floor")}</dt><dd>${room.floorNumber}</dd></div>
+      <div><dt>${t("roomNumber")}</dt><dd>${room.roomNumber}</dd></div>
+      <div><dt>${t("currentStatus")}</dt><dd>${currentStatusText}</dd></div>
     </dl>
-    <h3 class="schedule-title">Today's schedule</h3>
-    ${room.schedule.length ? room.schedule.map((lesson) => `
-      <div class="schedule-item">
-        <span class="schedule-time">${lesson.start}–${lesson.end}</span>
-        <div>
-          <div class="schedule-subject">${lesson.subject}</div>
-          <div class="schedule-meta">${lesson.className} · ${lesson.teacher}</div>
-        </div>
-      </div>
-    `).join("") : "<p class=\"schedule-meta\">No lessons scheduled for this room today.</p>"}
-    ${nextLesson ? `<p class="schedule-meta">Next lesson: <strong>${nextLesson.subject}</strong> at ${nextLesson.start}.</p>` : ""}
+    <h3 class="schedule-title">${state.showFreePeriods ? t("freeLessonPeriods") : t("todaySchedule")}</h3>
+    ${scheduleDetails}
+    ${nextLesson ? `<p class="schedule-meta">${t("nextLesson")} <strong>${escapeHtml(translateSubject(nextLesson.subject))}</strong> ${t("at")} ${nextLesson.start}.</p>` : ""}
   `;
 }
 
 function updateClock() {
   const now = new Date();
-  elements.currentDate.textContent = now.toLocaleDateString(undefined, {
+  const locale = state.language === "cs" ? "cs-CZ" : "en-GB";
+  elements.currentDate.textContent = now.toLocaleDateString(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric"
   });
-  elements.currentTime.textContent = now.toLocaleTimeString(undefined, {
+  elements.currentTime.textContent = now.toLocaleTimeString(locale, {
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
+    second: "2-digit"
   });
 }
 
@@ -227,10 +519,54 @@ elements.search.addEventListener("input", (event) => {
   renderMap();
 });
 
-updateClock();
+elements.freePeriodsToggle.addEventListener("click", () => {
+  state.showFreePeriods = !state.showFreePeriods;
+  render();
+});
+
+elements.languageButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    state.language = button.dataset.language;
+    try {
+      window.localStorage.setItem("classroom-language", state.language);
+    } catch (error) {
+      console.warn("Could not save the language preference.", error);
+    }
+    applyLanguage();
+  });
+});
+
+elements.importButton.addEventListener("click", async () => {
+  if (window.location.protocol === "file:") {
+    state.importStatus = "importViaServer";
+    elements.importStatus.textContent = t(state.importStatus);
+    return;
+  }
+
+  elements.importButton.disabled = true;
+  state.importStatus = "importing";
+  elements.importStatus.textContent = t(state.importStatus);
+  try {
+    const response = await fetch("/api/import", { method: "POST" });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      throw new Error(result.message || "The timetable import failed.");
+    }
+
+    state.importStatus = "importComplete";
+    elements.importStatus.textContent = t(state.importStatus);
+    window.setTimeout(() => window.location.reload(), 500);
+  } catch (error) {
+    console.error("Bakalari timetable import failed.", error);
+    state.importStatus = "importFailed";
+    elements.importStatus.textContent = t(state.importStatus);
+    elements.importButton.disabled = false;
+  }
+});
+
+applyLanguage();
 setInterval(() => {
-  updateClock();
   renderMap();
   renderDetails();
 }, 30000);
-render();
+setInterval(updateClock, 1000);
