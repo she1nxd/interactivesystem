@@ -1,6 +1,6 @@
 function createRooms(floorNumber, roomNumbers, positions) {
   return roomNumbers.map((roomNumber, index) => {
-    const name = `U${floorNumber}${roomNumber}`;
+    const name = typeof roomNumber === "number" ? `U${floorNumber}${roomNumber}` : roomNumber;
     const importedRoom = (window.bakalariRooms || []).find((room) => room.code === name);
     const position = positions[index];
 
@@ -37,6 +37,8 @@ const translations = {
     unavailableLegend: "No timetable data",
     firstFloor: "First floor",
     secondFloor: "Second floor",
+    roomLegend: "Room legend",
+    goToRoom: "Go to",
     showFreePeriods: "Show free periods",
     showSchedule: "Show today's schedule",
     freePeriodsShown: "free periods shown",
@@ -86,6 +88,8 @@ const translations = {
     unavailableLegend: "Chybí rozvrh",
     firstFloor: "1. patro",
     secondFloor: "2. patro",
+    roomLegend: "Legenda místností",
+    goToRoom: "Přejít",
     showFreePeriods: "Zobrazit volné hodiny",
     showSchedule: "Zobrazit dnešní rozvrh",
     freePeriodsShown: "zobrazeny volné hodiny",
@@ -163,22 +167,24 @@ const floors = [
   {
     id: 0,
     nameKey: "firstFloor",
-    rooms: createRooms(1, [1, 2, 3, 4], [
-      { x: 5, y: 7, width: 19, height: 34 },
-      { x: 27, y: 7, width: 19, height: 34 },
-      { x: 54, y: 7, width: 19, height: 34 },
-      { x: 76, y: 7, width: 19, height: 34 }
+    rooms: createRooms(1, [1, 2, 3, 4, "KOM1", "KOM2"], [
+      { x: 79, y: 63, width: 14, height: 28 },
+      { x: 60, y: 63, width: 14, height: 28 },
+      { x: 41, y: 63, width: 14, height: 28 },
+      { x: 22, y: 63, width: 14, height: 28 },
+      { x: 68, y: 7, width: 14, height: 34 },
+      { x: 83, y: 7, width: 14, height: 34 }
     ])
   },
   {
     id: 1,
     nameKey: "secondFloor",
     rooms: createRooms(2, [1, 2, 3, 4, 5], [
-      { x: 5, y: 7, width: 19, height: 34 },
-      { x: 27, y: 7, width: 19, height: 34 },
-      { x: 54, y: 7, width: 19, height: 34 },
-      { x: 27, y: 63, width: 19, height: 28 },
-      { x: 54, y: 63, width: 19, height: 28 }
+      { x: 79, y: 63, width: 16, height: 28 },
+      { x: 60, y: 63, width: 16, height: 28 },
+      { x: 41, y: 63, width: 16, height: 28 },
+      { x: 22, y: 63, width: 16, height: 28 },
+      { x: 3, y: 63, width: 16, height: 28 }
     ])
   }
 ];
@@ -195,6 +201,7 @@ function getInitialLanguage() {
 const state = {
   selectedFloor: 0,
   selectedRoom: null,
+  showRoomLegend: false,
   search: "",
   showFreePeriods: false,
   language: getInitialLanguage(),
@@ -211,6 +218,8 @@ const elements = {
   floorTitle: document.querySelector("#floor-title"),
   floorMap: document.querySelector("#floor-map"),
   mapSummary: document.querySelector("#map-summary"),
+  roomLocationButton: document.querySelector("#room-location-button"),
+  roomLocationList: document.querySelector("#room-location-list"),
   roomDetails: document.querySelector("#room-details"),
   search: document.querySelector("#room-search"),
   searchLabel: document.querySelector("#search-label"),
@@ -376,6 +385,74 @@ function renderFloorTabs() {
   });
 }
 
+function renderRoomLegend() {
+  elements.roomLocationButton.textContent = t("roomLegend");
+  elements.roomLocationButton.setAttribute("aria-expanded", String(state.showRoomLegend));
+  elements.roomLocationList.hidden = !state.showRoomLegend;
+  if (!state.showRoomLegend) {
+    elements.roomLocationList.innerHTML = "";
+    return;
+  }
+
+  elements.roomLocationList.innerHTML = floors.map((floor, floorIndex) => {
+    const rows = new Map();
+    floor.rooms.forEach((room) => {
+      if (!rows.has(room.y)) rows.set(room.y, []);
+      rows.get(room.y).push(room);
+    });
+
+    return `
+      <section class="room-location-floor">
+        <h3>${t(floor.nameKey)}</h3>
+        ${Array.from(rows.values()).sort((a, b) => a[0].y - b[0].y).map((rooms) => `
+          <ul class="room-location-row">
+            ${rooms.sort((a, b) => a.x - b.x).map((room) => `
+              <li class="room-location-item" data-preview-room="${escapeHtml(room.id)}"
+                data-floor-index="${floorIndex}">
+                <button class="room-location-name" type="button">${escapeHtml(room.name)}</button>
+                <button class="room-go-to" type="button"
+                  aria-label="${t("goToRoom")} ${escapeHtml(room.name)}">${t("goToRoom")}</button>
+              </li>
+            `).join("")}
+          </ul>
+        `).join("")}
+      </section>
+    `;
+  }).join("");
+
+  const previewRoom = (item) => {
+    state.selectedFloor = Number(item.dataset.floorIndex);
+    state.selectedRoom = item.dataset.previewRoom;
+    state.search = "";
+    elements.search.value = "";
+    renderFloorTabs();
+    renderMap();
+    renderDetails();
+  };
+
+  const goToRoom = (item) => {
+    state.selectedFloor = Number(item.dataset.floorIndex);
+    state.selectedRoom = item.dataset.previewRoom;
+    state.search = "";
+    elements.search.value = "";
+    state.showRoomLegend = false;
+    render();
+
+    const roomButton = Array.from(elements.floorMap.querySelectorAll("[data-room]"))
+      .find((room) => room.dataset.room === state.selectedRoom);
+    if (roomButton) {
+      roomButton.scrollIntoView({ behavior: "smooth", block: "center" });
+      roomButton.focus();
+    }
+  };
+
+  elements.roomLocationList.querySelectorAll(".room-location-item").forEach((item) => {
+    item.addEventListener("mouseenter", () => previewRoom(item));
+    item.addEventListener("focusin", () => previewRoom(item));
+    item.addEventListener("click", () => goToRoom(item));
+  });
+}
+
 function renderMap() {
   const floor = floors[state.selectedFloor];
   const now = new Date();
@@ -511,6 +588,7 @@ function updateClock() {
 function render() {
   renderFloorTabs();
   renderMap();
+  renderRoomLegend();
   renderDetails();
 }
 
@@ -522,6 +600,11 @@ elements.search.addEventListener("input", (event) => {
 elements.freePeriodsToggle.addEventListener("click", () => {
   state.showFreePeriods = !state.showFreePeriods;
   render();
+});
+
+elements.roomLocationButton.addEventListener("click", () => {
+  state.showRoomLegend = !state.showRoomLegend;
+  renderRoomLegend();
 });
 
 elements.languageButtons.forEach((button) => {

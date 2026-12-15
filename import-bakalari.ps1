@@ -148,6 +148,8 @@ $targets = @(
   [pscustomobject]@{ Code = "U12"; BakalariId = "01"; Floor = 1; Number = 2 },
   [pscustomobject]@{ Code = "U13"; BakalariId = "03"; Floor = 1; Number = 3 },
   [pscustomobject]@{ Code = "U14"; BakalariId = "14"; Floor = 1; Number = 4 },
+  [pscustomobject]@{ Code = "KOM1"; BakalariId = "0J"; Floor = 1; Number = 6 },
+  [pscustomobject]@{ Code = "KOM2"; BakalariId = "1K"; Floor = 1; Number = 7 },
   [pscustomobject]@{ Code = "U21"; BakalariId = "06"; Floor = 2; Number = 1 },
   [pscustomobject]@{ Code = "U22"; BakalariId = "05"; Floor = 2; Number = 2 },
   [pscustomobject]@{ Code = "U23"; BakalariId = "04"; Floor = 2; Number = 3 },
